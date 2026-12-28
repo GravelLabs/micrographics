@@ -1,0 +1,62 @@
+{
+  "name": "@tabi/micrographics",
+  "version": "0.1.0-preview.3",
+  "private": true,
+  "description": "Generate seeded SVG symbols and matching labels, then remix them in Tabi.",
+  "keywords": [
+    "generative-design",
+    "graphic-design",
+    "micrographics",
+    "svg",
+    "symbols",
+    "tabi"
+  ],
+  "homepage": "https://www.tabi.sh/micrographics",
+  "license": "UNLICENSED",
+  "bin": {
+    "tabi-micrographics": "./cli.mjs"
+  },
+  "files": [
+    "dist",
+    "index.d.ts",
+    "node.mjs",
+    "browser.mjs",
+    "cli.mjs",
+    "preview.mjs",
+    "skills"
+  ],
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": "./node.mjs",
+      "default": "./browser.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --skipLibCheck --strict --target es2022 --module esnext --moduleResolution bundler --outDir dist src/recipe.ts",
+    "prepare": "npm run build",
+    "test": "tsc && npm run build && vitest run && node smoke.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "zod": "4.5.4"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GravelLabs/micrographics.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GravelLabs/micrographics/issues"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.2.2",
+    "vitest": "5.0.0"
+  }
+}

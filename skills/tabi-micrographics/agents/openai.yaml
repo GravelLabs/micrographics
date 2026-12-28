@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tabi Micrographics"
+  short_description: "Generate editable SVG symbols and matching labels"
+  default_prompt: "Use $tabi-micrographics to make a coordinated set of four SVG marks for my project."
