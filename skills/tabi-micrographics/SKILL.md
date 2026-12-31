@@ -1,6 +1,6 @@
 ---
 name: tabi-micrographics
-description: Generate or remix geometric SVG symbols, technical labels and coordinated identity sets with the Tabi Micrographics CLI. Use when someone needs reproducible vector artwork from a seed, their name or a Tabi recipe.
+description: Generate or remix geometric SVG symbols, type-led layouts with custom words, technical labels and coordinated identity sets with the Tabi Micrographics CLI. Use when someone needs reproducible vector artwork from a seed, their name or a Tabi recipe.
 ---
 
 Use the installed `tabi-micrographics` executable or the project's `node_modules/.bin/tabi-micrographics`. Run `--list` for families and `--describe radial` (or another family) for the supported tuning fields. For setup, see https://github.com/GravelLabs/micrographics.
@@ -9,6 +9,12 @@ For a single symbol, choose the family to match the requested geometry. Examples
 
 ```sh
 tabi-micrographics radial --seed 279240 --tuning '{"rays":12,"blade":"Turbine"}' --ink '#244be6' --out mark.svg --link
+```
+
+For a layout led by words, choose `notice` (care notice), `calendar` (moon calendar), `world` (world mark), `timecard`, `transit` (transit line), `lot` (lot label), `strip` (sliced letters) or `ruler`. Run `--describe` on the family first to see its word fields and their limits. Words take Latin letters, digits and common punctuation. `--alternate` keeps the words and changes the drawing.
+
+```sh
+tabi-micrographics transit --seed 1 --tuning '{"headline":"Coast road","lineOne":"Home"}' --out coast.svg
 ```
 
 For a coordinated set, keep one source symbol, name and descriptor across the four formats. Choose a fresh destination. The command creates the directory.

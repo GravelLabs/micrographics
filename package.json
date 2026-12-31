@@ -1,8 +1,8 @@
 {
   "name": "@tabi/micrographics",
-  "version": "0.1.0-preview.3",
+  "version": "0.1.0-preview.4",
   "private": true,
-  "description": "Generate seeded SVG symbols and matching labels, then remix them in Tabi.",
+  "description": "Generate seeded SVG symbols, type-led layouts and matching labels, then remix them in Tabi.",
   "keywords": [
     "generative-design",
     "graphic-design",
@@ -23,7 +23,8 @@
     "browser.mjs",
     "cli.mjs",
     "preview.mjs",
-    "skills"
+    "skills",
+    "FONT-LICENSES.txt"
   ],
   "type": "module",
   "types": "./index.d.ts",

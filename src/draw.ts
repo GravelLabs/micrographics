@@ -9,6 +9,7 @@ import {
   platePlan,
 } from "./industrial";
 import { label } from "./lettering";
+import { drawLockup, lockupPlan } from "./lockups";
 import { identity, compose } from "./system";
 import {
   barcode,
@@ -25,7 +26,7 @@ import { waveGeometry } from "./wave";
 import { board, tileIndex, turns } from "./manual";
 import cuttings from "./dies.json";
 import { mulberry32 } from "./random";
-import { dies, type Micrographic, type Tuning } from "./recipe";
+import { dies, isLockup, type Micrographic, type Tuning } from "./recipe";
 
 // Both the Studio renderer and the SVG writer run the very same drawing.
 export type Pen = Pick<
@@ -48,6 +49,7 @@ export type Pen = Pick<
   | "stroke"
   | "lineWidth"
   | "lineCap"
+  | "lineJoin"
   | "globalCompositeOperation"
 > & {
   roundRect(x: number, y: number, w: number, h: number, r: number): void;
@@ -558,6 +560,7 @@ function band(c: Pen, r: Random, seed: number, p: Tuning) {
 // Reconstruct the same defaults for the inspector without storing a second
 // copy of them in links, artwork layers or old bookmarks.
 export function settings({ kind, seed, alternate = false, tuning: p = {} }: Micrographic) {
+  if (isLockup(kind)) return lockupPlan(kind, seed, alternate, p);
   const r = mulberry32(seed + 7601);
   switch (kind) {
     case "kit":
@@ -640,6 +643,7 @@ export function drawScreen(
   c: Pen,
   { kind, seed, alternate = false, tuning = {}, source }: Micrographic,
 ) {
+  if (isLockup(kind)) return drawLockup(c, kind, seed, alternate, tuning);
   const r = mulberry32(seed + 7601);
   if (kind === "kit") compose(c, seed, tuning, alternate, source, drawScreen);
   else if (kind === "lanes") lanes(c, r, seed, tuning);

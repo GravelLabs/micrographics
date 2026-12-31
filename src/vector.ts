@@ -44,11 +44,13 @@ function outline(word: string, weight: number, canvas?: CanvasFactory) {
 class VectorPen {
   lineWidth = 1;
   lineCap: CanvasLineCap = "butt";
+  lineJoin: CanvasLineJoin = "miter";
   globalCompositeOperation: GlobalCompositeOperation = "source-over";
   transformList = "";
   stack: {
     lineWidth: number;
     lineCap: CanvasLineCap;
+    lineJoin: CanvasLineJoin;
     globalCompositeOperation: GlobalCompositeOperation;
     transformList: string;
   }[] = [];
@@ -62,11 +64,17 @@ class VectorPen {
     readonly canvas?: CanvasFactory,
   ) {}
   save() {
-    const { lineWidth, lineCap, globalCompositeOperation, transformList } =
-      this;
+    const {
+      lineWidth,
+      lineCap,
+      lineJoin,
+      globalCompositeOperation,
+      transformList,
+    } = this;
     this.stack.push({
       lineWidth,
       lineCap,
+      lineJoin,
       globalCompositeOperation,
       transformList,
     });
@@ -138,7 +146,7 @@ class VectorPen {
     const cut = erase || this.globalCompositeOperation === "destination-out";
     const ink = cut ? "black" : this.colour;
     const style = stroke
-      ? `fill="none" stroke="${ink}" stroke-width="${n(this.lineWidth)}" stroke-linecap="${this.lineCap}"`
+      ? `fill="none" stroke="${ink}" stroke-width="${n(this.lineWidth)}" stroke-linecap="${this.lineCap}"${this.lineJoin === "miter" ? "" : ` stroke-linejoin="${this.lineJoin}"`}`
       : `fill="${ink}"`;
     const transform = this.transformList
       ? ` transform="${this.transformList.trim()}"`

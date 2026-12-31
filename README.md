@@ -1,10 +1,10 @@
 # Tabi Micrographics
 
-Make editable SVG symbols, technical labels and matching identity sets with 18 generators. Pick a seed, change the geometry and keep the recipe. Generation runs locally without a Tabi account, API key or network connection.
+Make editable SVG symbols, type-led layouts, technical labels and matching identity sets with 26 generators. Pick a seed, change the geometry and keep the recipe. Generation runs locally without a Tabi account, API key or network connection.
 
 [![Twelve blue marks made with Tabi Micrographics](examples/gallery.svg)](https://www.tabi.sh/micrographics)
 
-[Try the editor](https://www.tabi.sh/micrographics) · [Gallery recipes](examples/gallery.mjs) · [Studio skill](https://github.com/GravelLabs/tabi-skill)
+[Try the editor](https://www.tabi.sh/micrographics) · [Gallery recipes](examples/gallery.mjs) · [Layout recipes](examples/layouts.mjs) · [Studio skill](https://github.com/GravelLabs/tabi-skill)
 
 ## Install from GitHub
 
@@ -53,6 +53,20 @@ npx tabi-micrographics barcode --seed 37261 --tuning '{"silhouette":"Disc","bars
 
 Use ticket, band, lanes or stencil for specialized graphics. The kit family generates a single composition by default. Add `--set` to generate a seal, index, postmark and banner.
 
+## Set your own words in a layout
+
+[![Eight type-led layouts made with Tabi Micrographics](examples/layouts.svg)](https://www.tabi.sh/micrographics?kind=transit&seed=1)
+
+The eight layouts are notice, calendar, world, timecard, transit, lot, strip and ruler. A seed picks the words and the drawing. Pass your own words to replace any of them.
+
+```sh
+npx tabi-micrographics transit --seed 1 --tuning '{"headline":"Coast road","lineOne":"Home"}' --out coast.svg
+npx tabi-micrographics timecard --seed 1 --tuning '{"title":"Night shift","start":22,"hours":8}' --out shift.svg
+npx tabi-micrographics --describe notice
+```
+
+Longer words shrink to fit. Add `--alternate` to keep the words and change the drawing. Words can use Latin letters, including accents, with digits and common punctuation. Layout type is drawn from outlines stored in the package, so it looks the same on every machine.
+
 ## JavaScript and TypeScript
 
 ```ts
@@ -77,7 +91,7 @@ for (const { svg, recipe, ink, editUrl } of pieces) {
 
 The ESM entry works in Node or a browser bundler. Each result contains the SVG string, validated recipe, ink and edit URL. The `micrographic` export provides a Zod schema for validating untrusted recipes. Use six-digit hex colors. The ink is separate from the recipe.
 
-Text is converted to paths using the machine's installed fonts. Browser lettering uses Canvas and Node loads `@napi-rs/canvas` when needed. Check glyph coverage, especially for Japanese characters on minimal Linux installations. Keep the exported SVG for exact reproduction across platforms or renderer versions.
+Outside the eight layouts, text is converted to paths using the machine's installed fonts. Browser lettering uses Canvas and Node loads `@napi-rs/canvas` when needed. Check glyph coverage, especially for Japanese characters on minimal Linux installations. Keep the exported SVG for exact reproduction across platforms or renderer versions.
 
 ## Use a mark in Tabi Studio
 
@@ -115,4 +129,8 @@ npx playwright install chromium
 npm test
 ```
 
-The tests check geometry and recipe validation, pack the project and install the tarball in a temporary consumer. They exercise the CLI, TypeScript types, Node and browser entry points, skill installation and set replay. Run `node examples/gallery.mjs` to regenerate the gallery.
+The tests check geometry and recipe validation, pack the project and install the tarball in a temporary consumer. They exercise the CLI, TypeScript types, Node and browser entry points, skill installation and set replay. Run `node examples/gallery.mjs` and `node examples/layouts.mjs` to regenerate the pictures.
+
+## Font credits
+
+The layouts use outlines from Archivo, Martian Mono, Doto and Departure Mono, all under the SIL Open Font License. See [FONT-LICENSES.txt](FONT-LICENSES.txt).

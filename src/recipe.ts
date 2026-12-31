@@ -18,7 +18,21 @@ export const symbols = [
   "barcode",
   ...industrial,
 ] as const;
-export const kinds = [...symbols, "lanes", "band"] as const;
+// Layouts led by type, each with its own frame.
+export const lockups = [
+  "notice",
+  "calendar",
+  "world",
+  "timecard",
+  "transit",
+  "lot",
+  "strip",
+  "ruler",
+] as const;
+export type Lockup = (typeof lockups)[number];
+export const isLockup = (kind: string): kind is Lockup =>
+  lockups.some((k) => k === kind);
+export const kinds = [...symbols, "lanes", "band", ...lockups] as const;
 export const formats = ["Seal", "Index", "Postmark", "Banner"] as const;
 // Keep the automatic source pool stable for existing identity seeds.
 export const identityDefaults = [
@@ -37,6 +51,13 @@ const wording = (limit: number) =>
     .string()
     .max(limit)
     .regex(/^[\p{L}\p{N} &+.,'’·:/-]+$/u)
+    .refine((s) => !!s.trim());
+// Lockups are set in outlines, which cover Latin letters.
+const latin = (limit: number) =>
+  z
+    .string()
+    .max(limit)
+    .regex(/^[\p{Script=Latin}0-9 &+.,'’·:/!?#()=%-]+$/u)
     .refine((s) => !!s.trim());
 // Only manual changes travel with the seed. Other settings remain generative.
 export const dies = [
@@ -132,6 +153,53 @@ export const tuning = z
     serial: range(0, 99),
     layout: range(0, 5),
     width: range(45, 125),
+    headline: latin(20),
+    title: latin(18),
+    lineOne: latin(18),
+    lineTwo: latin(18),
+    lineThree: latin(18),
+    lineFour: latin(18),
+    foot: latin(28),
+    tag: latin(12),
+    left: latin(8),
+    right: latin(8),
+    letters: latin(4).regex(/^[\p{Script=Latin}0-9]+$/u),
+    batch: latin(8),
+    year: z
+      .string()
+      .regex(/^\d{1,4}$/)
+      .max(4),
+    number: z
+      .string()
+      .regex(/^\d{1,4}$/)
+      .max(4),
+    capsule: z.enum(["Solid", "Outline"]),
+    dash: z.enum(["Dots", "Dashes", "Lines"]),
+    scatter: range(0, 100),
+    night: range(1, 28),
+    view: z.enum(["Full", "Half"]),
+    meridians: range(1, 6),
+    start: range(0, 23),
+    minute: range(0, 59),
+    hours: range(1, 24),
+    stripes: range(1, 6),
+    route: z.enum(["Dip", "Climb"]),
+    face: z.enum(["Wide", "Dots"]),
+    slices: range(5, 15),
+    end: z.enum(["Code", "Planet", "Checker"]),
+    length: range(6, 48).multipleOf(6),
+    division: z.enum(["Halves", "Quarters", "Fifths"]),
+    mark: z.enum([
+      "Arrows",
+      "Checker",
+      "Globe",
+      "Bars",
+      "Moon",
+      "Line",
+      "Wash",
+      "Dry",
+      "Iron",
+    ]),
   })
   .partial();
 export type Tuning = z.infer<typeof tuning>;
@@ -171,6 +239,70 @@ export const fields = {
   registration: ["rings", "ticks", "stroke", "centre", "rotation"],
   perforation: ["edge", "holes", "weight", "serial"],
   plate: ["brand", "detail", "code", "serial", "ends"],
+  notice: [
+    "lineOne",
+    "lineTwo",
+    "lineThree",
+    "lineFour",
+    "title",
+    "foot",
+    "serial",
+    "capsule",
+  ],
+  calendar: ["title", "headline", "foot", "dash", "scatter", "night", "year"],
+  world: [
+    "headline",
+    "left",
+    "right",
+    "foot",
+    "view",
+    "meridians",
+    "stroke",
+    "year",
+  ],
+  timecard: [
+    "title",
+    "lineOne",
+    "lineTwo",
+    "tag",
+    "start",
+    "minute",
+    "hours",
+    "number",
+  ],
+  transit: [
+    "headline",
+    "foot",
+    "lineOne",
+    "lineTwo",
+    "lineThree",
+    "lineFour",
+    "stripes",
+    "route",
+    "serial",
+    "start",
+    "minute",
+  ],
+  lot: [
+    "lineOne",
+    "lineTwo",
+    "lineThree",
+    "lineFour",
+    "number",
+    "batch",
+    "face",
+    "year",
+  ],
+  strip: [
+    "letters",
+    "lineOne",
+    "lineTwo",
+    "lineThree",
+    "slices",
+    "weight",
+    "end",
+  ],
+  ruler: ["headline", "foot", "tag", "length", "division", "mark"],
 } as const satisfies Record<(typeof kinds)[number], readonly (keyof Tuning)[]>;
 const common = {
   seed: range(0, 999999),
@@ -243,8 +375,29 @@ export const names: Record<Micrographic["kind"], string> = {
   plot: "Contour plot",
   lanes: "Finger marks",
   band: "Batch strip",
+  notice: "Care notice",
+  calendar: "Moon calendar",
+  world: "World mark",
+  timecard: "Time card",
+  transit: "Transit line",
+  lot: "Lot label",
+  strip: "Sliced letters",
+  ruler: "Ruler",
+};
+// Fine type needs more pixels than a symbol to print cleanly. A side of 512
+// is the most that Studio keeps in a design link.
+const frames: Record<Lockup, [number, number]> = {
+  notice: [512, 313],
+  calendar: [490, 346],
+  world: [512, 299],
+  timecard: [512, 391],
+  transit: [512, 213],
+  lot: [415, 512],
+  strip: [512, 80],
+  ruler: [512, 121],
 };
 export function dimensions(kind: Micrographic["kind"]) {
+  if (isLockup(kind)) return frames[kind];
   return kind === "band"
     ? [336, 96]
     : kind === "lanes"
